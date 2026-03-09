@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 分析报告 — 智析顾问</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;600&family=Noto+Sans+SC:wght@300;400;500&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0e1117;
+    --paper: #f5f2ed;
+    --accent: #c8a96e;
+    --accent-dark: #a8863e;
+    --muted: #8a8680;
+    --border: #d8d3cc;
+    --surface: #ffffff;
+    --surface2: #faf8f5;
+    --danger: #c0392b;
+    --danger-bg: #fdf2f0;
+    --danger-border: #e8b4ad;
+    --warn: #d68910;
+    --warn-bg: #fefbf0;
+    --warn-border: #f0d080;
+    --success: #27ae60;
+    --success-bg: #f0faf4;
+    --success-border: #a8dab5;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Noto Sans SC', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+  }
+
+  /* Header */
+  .site-header {
+    background: var(--ink);
+    padding: 0 48px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    font-family: 'DM Serif Display', serif;
+    color: var(--accent);
+    font-size: 22px;
+    letter-spacing: 0.02em;
+  }
+
+  .logo span {
+    color: #fff;
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 13px;
+    font-weight: 300;
+    margin-left: 12px;
+    opacity: 0.6;
+    letter-spacing: 0.08em;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .btn-ghost {
+    color: rgba(255,255,255,0.6);
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.12);
+    padding: 7px 16px;
+    border-radius: 3px;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    font-family: 'Noto Sans SC', sans-serif;
+    text-decoration: none;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-ghost:hover { background: rgba(255,255,255,0.14); color: white; }
+
+  .btn-accent {
+    color: var(--ink);
+    background: var(--accent);
+    border: none;
+    padding: 7px 16px;
+    border-radius: 3px;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    font-family: 'Noto Sans SC', sans-serif;
+    font-weight: 500;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-accent:hover { background: var(--accent-dark); }
+
+  /* Report layout */
+  .report-wrapper {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 48px 24px 80px;
+  }
+
+  /* Report header hero */
+  .report-hero {
+    background: var(--ink);
+    border-radius: 6px;
+    padding: 40px 48px;
+    margin-bottom: 32px;
+    position: relative;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 32px;
+    align-items: center;
+  }
+
+  .report-hero::before {
+    content: '';
+    position: absolute;
+    top: -80px;
+    right: -80px;
+    width: 320px;
+    height: 320px;
+    background: radial-gradient(circle, rgba(200,169,110,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .report-hero::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+  }
+
+  .hero-eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+    opacity: 0.9;
+  }
+
+  .hero-name {
+    font-family: 'DM Serif Display', serif;
+    font-size: 36px;
+    color: white;
+    margin-bottom: 6px;
+  }
+
+  .hero-meta {
+    color: rgba(255,255,255,0.45);
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    margin-bottom: 20px;
+  }
+
+  .hero-summary {
+    color: rgba(255,255,255,0.7);
+    font-size: 14px;
+    line-height: 1.8;
+    max-width: 580px;
+  }
+
+  /* Health score circle */
+  .score-widget {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .score-ring {
+    position: relative;
+    width: 100px;
+    height: 100px;
+  }
+
+  .score-ring svg {
+    transform: rotate(-90deg);
+  }
+
+  .score-ring circle {
+    fill: none;
+    stroke-width: 6;
+  }
+
+  .score-ring .bg { stroke: rgba(255,255,255,0.1); }
+  .score-ring .fg {
+    stroke: var(--accent);
+    stroke-linecap: round;
+    transition: stroke-dashoffset 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .score-number {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .score-val {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px;
+    color: white;
+    line-height: 1;
+  }
+
+  .score-max {
+    font-size: 10px;
+    color: rgba(255,255,255,0.35);
+  }
+
+  .score-label {
+    font-size: 12px;
+    color: rgba(255,255,255,0.5);
+    letter-spacing: 0.06em;
+    text-align: center;
+  }
+
+  /* Section grid */
+  .section-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 20px;
+  }
+
+  .section-grid.one-col { grid-template-columns: 1fr; }
+  .section-grid.three-col { grid-template-columns: 1fr 1fr 1fr; }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .card-head {
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .card-title {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-title::before {
+    content: '';
+    display: inline-block;
+    width: 3px;
+    height: 14px;
+    background: var(--accent);
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  .card-body { padding: 24px; }
+
+  /* Key metrics */
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    margin-bottom: 20px;
+  }
+
+  .metric-item {
+    padding: 20px 24px;
+    border-right: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .metric-item:last-child { border-right: none; }
+
+  .metric-label {
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .metric-value {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .metric-value.good { color: var(--success); }
+  .metric-value.warning { color: var(--warn); }
+  .metric-value.danger { color: var(--danger); }
+
+  .metric-bar {
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+
+  .metric-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 1.2s ease;
+  }
+  .metric-bar-fill.good { background: var(--success); }
+  .metric-bar-fill.warning { background: var(--warn); }
+  .metric-bar-fill.danger { background: var(--danger); }
+
+  /* Strengths list */
+  .strength-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .strength-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .strength-item:first-child { padding-top: 0; }
+
+  .strength-icon {
+    width: 22px;
+    height: 22px;
+    background: var(--success-bg);
+    border: 1px solid var(--success-border);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .strength-text { font-size: 13px; line-height: 1.6; color: var(--ink); }
+
+  /* Risks */
+  .risk-item {
+    border-radius: 3px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .risk-item:last-child { margin-bottom: 0; }
+
+  .risk-item.high { background: var(--danger-bg); border: 1px solid var(--danger-border); }
+  .risk-item.medium { background: var(--warn-bg); border: 1px solid var(--warn-border); }
+  .risk-item.low { background: var(--success-bg); border: 1px solid var(--success-border); }
+
+  .risk-badge {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 2px;
+    font-weight: 500;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .risk-badge.high { background: var(--danger); color: white; }
+  .risk-badge.medium { background: var(--warn); color: white; }
+  .risk-badge.low { background: var(--success); color: white; }
+
+  .risk-content { flex: 1; }
+  .risk-title { font-size: 13px; font-weight: 500; margin-bottom: 4px; }
+  .risk-desc { font-size: 12px; color: var(--muted); line-height: 1.6; }
+
+  /* Recommendations */
+  .rec-item {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 16px;
+    align-items: start;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .rec-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .rec-item:first-child { padding-top: 0; }
+
+  .rec-num {
+    width: 28px;
+    height: 28px;
+    background: var(--ink);
+    color: var(--accent);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-family: 'DM Serif Display', serif;
+    flex-shrink: 0;
+  }
+
+  .rec-body { flex: 1; }
+  .rec-category {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+  .rec-action { font-size: 13px; font-weight: 500; color: var(--ink); margin-bottom: 4px; }
+  .rec-reason { font-size: 12px; color: var(--muted); line-height: 1.6; }
+
+  .rec-timeline {
+    font-size: 11px;
+    color: var(--muted);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 2px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* Asset allocation chart */
+  .alloc-section {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+  }
+
+  .alloc-side h4 {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+
+  .alloc-bar-row {
+    display: grid;
+    grid-template-columns: 100px 1fr 40px;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .alloc-bar-label {
+    font-size: 12px;
+    color: var(--ink);
+    text-align: right;
+  }
+
+  .alloc-bar-track {
+    height: 8px;
+    background: var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .alloc-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 1.2s ease;
+  }
+
+  .alloc-bar-pct {
+    font-size: 12px;
+    color: var(--muted);
+    text-align: right;
+  }
+
+  /* Asset colors */
+  .c0 { background: #2c3e7a; }
+  .c1 { background: #6b5b4e; }
+  .c2 { background: #c8a96e; }
+  .c3 { background: #4a7c59; }
+  .c4 { background: #8a6ea0; }
+  .c5 { background: #d4614e; }
+
+  /* Next steps */
+  .next-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .next-step-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 16px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    border-left: 3px solid var(--accent);
+  }
+
+  .next-step-arrow {
+    color: var(--accent);
+    font-size: 14px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .next-step-text { font-size: 13px; line-height: 1.6; color: var(--ink); }
+
+  /* Footer */
+  .report-footer {
+    margin-top: 40px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .disclaimer {
+    max-width: 520px;
+    line-height: 1.6;
+  }
+
+  /* Print styles */
+  @media print {
+    .site-header, .header-actions { display: none; }
+    .report-wrapper { padding: 20px; }
+    .card { break-inside: avoid; }
+  }
+
+  /* Loading state */
+  .loading-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 60vh;
+    gap: 16px;
+    color: var(--muted);
+  }
+
+  .loading-spinner {
+    width: 40px;
+    height: 40px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Error state */
+  .error-state {
+    display: none;
+    text-align: center;
+    padding: 60px 24px;
+    color: var(--muted);
+  }
+
+  .error-state h2 { font-size: 20px; margin-bottom: 8px; color: var(--ink); }
+
+  /* Fade in animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .animate-in {
+    animation: fadeUp 0.5s ease forwards;
+    opacity: 0;
+  }
+
+  .delay-1 { animation-delay: 0.1s; }
+  .delay-2 { animation-delay: 0.2s; }
+  .delay-3 { animation-delay: 0.3s; }
+  .delay-4 { animation-delay: 0.4s; }
+  .delay-5 { animation-delay: 0.5s; }
+
+  @media (max-width: 768px) {
+    .report-hero { grid-template-columns: 1fr; padding: 28px 24px; }
+    .metrics-grid { grid-template-columns: 1fr 1fr; }
+    .metric-item { border-right: none; border-bottom: 1px solid var(--border); }
+    .metric-item:nth-child(2n) { border-right: none; }
+    .section-grid { grid-template-columns: 1fr; }
+    .alloc-section { grid-template-columns: 1fr; }
+    .rec-item { grid-template-columns: auto 1fr; }
+    .rec-timeline { grid-column: 2; }
+    .site-header { padding: 0 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="logo">
+    Analytica
+    <span>智析顾问系统</span>
+  </div>
+  <div class="header-actions">
+    <a href="client-form.html" class="btn-ghost">← 新建分析</a>
+    <button class="btn-accent" onclick="window.print()">⬇ 导出报告</button>
+  </div>
+</header>
+
+<div class="report-wrapper" id="reportContent">
+  <div class="loading-state" id="loadingState">
+    <div class="loading-spinner"></div>
+    <div>正在加载报告数据…</div>
+  </div>
+  <div class="error-state" id="errorState">
+    <h2>未找到报告数据</h2>
+    <p>请先在客户信息录入页填写数据并提交分析。</p>
+    <br>
+    <a href="client-form.html" class="btn-accent" style="display:inline-flex">前往录入页面</a>
+  </div>
+  <div id="reportBody" style="display:none"></div>
+</div>
+
+<script>
+  // Demo data for testing when no sessionStorage data
+  const demoData = {
+    client: {
+      name: "张伟", age: "38", gender: "male", marital: "married",
+      occupation: "科技公司中层管理", children: "1",
+      monthlyIncome: "4", bonusIncome: "20",
+      liquidAssets: "50", realEstate: "300", financialAssets: "80", otherAssets: "10",
+      monthlyExpense: "1.5", monthlyDebt: "1.2", totalDebt: "120", insurance: "50",
+      riskTolerance: "moderate", investHorizon: "long",
+      goals: ["retirement", "education", "wealth_growth"]
+    },
+    report: {
+      summary: "张伟先生财务状况整体稳健，收入水平较高，资产结构以不动产为主。月净现金流充裕，具备持续积累财富的能力。主要风险在于资产配置过于集中于房产，流动性不足，且现有保障存在明显缺口，需尽快优化。",
+      healthScore: 72,
+      healthLabel: "良好",
+      keyMetrics: [
+        { label: "月净现金流", value: "1.3万元", status: "good" },
+        { label: "负债收入比", value: "30%", status: "good" },
+        { label: "应急储备", value: "8.5个月", status: "good" },
+        { label: "保障缺口", value: "约250万", status: "danger" }
+      ],
+      strengths: [
+        "月净现金流稳定，年可储蓄约15万元（含奖金估算超30万元）",
+        "不动产价值300万，净资产较高，抗风险能力较强",
+        "有长期投资意识，目标明确（退休、教育、增值），便于规划"
+      ],
+      risks: [
+        { title: "资产流动性不足", level: "high", desc: "金融资产仅占总资产约18%，过度集中于不动产，一旦遭遇紧急情况或市场下行，变现能力有限。" },
+        { title: "保障严重缺口", level: "high", desc: "现有保额50万，参考家庭年支出约32万+负债120万，建议寿险额度不低于300万，差距显著。" },
+        { title: "子女教育资金未专项储备", level: "medium", desc: "子女现在开始至大学毕业约15年，按当前教育成本通胀，届时国内高教支出预计80–120万，未见专项安排。" }
+      ],
+      recommendations: [
+        { priority: 1, category: "保障规划", action: "补充定期寿险+重疾险，将总保额提升至300万以上", reason: "当前保障严重不足，家庭主力收入者风险敞口极大，此为最优先事项", timeline: "本月内" },
+        { priority: 2, category: "资产配置优化", action: "逐步将金融资产比例提升至35%，减少现金低效占用", reason: "当前现金比例偏高（约11%），在利率下行周期中损失购买力，建议配置指数基金+债券组合", timeline: "3个月内" },
+        { priority: 3, category: "子女教育金", action: "每月定投1000–2000元专项教育基金", reason: "复利效应在15年维度显著，早启动成本最低，建议选择权益+固收混合基金", timeline: "1个月内" },
+        { priority: 4, category: "退休规划", action: "评估是否参与单位年金或开设个人养老金账户（IRA）", reason: "按当前储蓄率，退休时资产缺口约30–50%，需提早介入税优养老产品", timeline: "6个月内" }
+      ],
+      assetAllocation: {
+        current: [
+          { name: "现金/存款", pct: 11 },
+          { name: "不动产", pct: 68 },
+          { name: "金融资产", pct: 18 },
+          { name: "其他", pct: 3 }
+        ],
+        suggested: [
+          { name: "现金/存款", pct: 8 },
+          { name: "不动产", pct: 50 },
+          { name: "权益基金", pct: 22 },
+          { name: "债券/固收", pct: 13 },
+          { name: "保险/保障", pct: 7 }
+        ]
+      },
+      nextSteps: [
+        "本周预约保险顾问，评估家庭保障方案，重点补充定期寿险",
+        "本月内开立个人养老金账户，享受年度12000元税前扣除",
+        "下个月起每月自动定投教育专项基金，无需额外操作"
+      ]
+    }
+  };
+
+  function renderReport(data) {
+    const { client, report } = data;
+
+    // Format helpers
+    const genderMap = { male: '男', female: '女', other: '其他' };
+    const maritalMap = { single: '未婚', married: '已婚', divorced: '离异', widowed: '丧偶' };
+    const riskMap = { conservative: '保守型', moderate: '稳健型', aggressive: '进取型', speculative: '激进型' };
+
+    const now = new Date();
+    const dateStr = `${now.getFullYear()}年${now.getMonth()+1}月${now.getDate()}日`;
+
+    // Score ring calculation
+    const score = report.healthScore || 70;
+    const circumference = 2 * Math.PI * 44; // r=44
+    const dashOffset = circumference * (1 - score / 100);
+
+    // Build HTML
+    const html = `
+      <!-- Hero -->
+      <div class="report-hero animate-in">
+        <div>
+          <div class="hero-eyebrow">财务分析报告</div>
+          <div class="hero-name">${client.name}</div>
+          <div class="hero-meta">
+            ${client.age}岁 · ${genderMap[client.gender] || ''} · ${maritalMap[client.marital] || ''} · ${client.occupation || ''}
+            &nbsp;｜&nbsp; 报告生成日期：${dateStr}
+          </div>
+          <div class="hero-summary">${report.summary || ''}</div>
+        </div>
+        <div class="score-widget">
+          <div class="score-ring">
+            <svg width="100" height="100" viewBox="0 0 100 100">
+              <circle class="bg" cx="50" cy="50" r="44"/>
+              <circle class="fg" cx="50" cy="50" r="44"
+                stroke-dasharray="${circumference}"
+                stroke-dashoffset="${dashOffset}"
+                id="scoreRing"/>
+            </svg>
+            <div class="score-number">
+              <div class="score-val" id="scoreVal">0</div>
+              <div class="score-max">/100</div>
+            </div>
+          </div>
+          <div class="score-label">财务健康度<br>${report.healthLabel || ''}</div>
+        </div>
+      </div>
+
+      <!-- Key Metrics -->
+      <div class="card animate-in delay-1" style="margin-bottom:20px">
+        <div class="metrics-grid" id="metricsGrid"></div>
+      </div>
+
+      <!-- Strengths & Risks -->
+      <div class="section-grid animate-in delay-2">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">财务优势</div>
+          </div>
+          <div class="card-body" id="strengthsBody"></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">风险预警</div>
+          </div>
+          <div class="card-body" id="risksBody"></div>
+        </div>
+      </div>
+
+      <!-- Recommendations -->
+      <div class="card animate-in delay-3" style="margin-bottom:20px">
+        <div class="card-head">
+          <div class="card-title">优先行动建议</div>
+          <div style="font-size:12px;color:var(--muted)">按优先级排序</div>
+        </div>
+        <div class="card-body" id="recsBody"></div>
+      </div>
+
+      <!-- Asset Allocation -->
+      <div class="card animate-in delay-4" style="margin-bottom:20px">
+        <div class="card-head">
+          <div class="card-title">资产配置分析</div>
+        </div>
+        <div class="card-body">
+          <div class="alloc-section" id="allocBody"></div>
+        </div>
+      </div>
+
+      <!-- Next Steps -->
+      <div class="card animate-in delay-5" style="margin-bottom:20px">
+        <div class="card-head">
+          <div class="card-title">立即行动清单</div>
+        </div>
+        <div class="card-body">
+          <div class="next-steps" id="nextStepsBody"></div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="report-footer">
+        <div class="disclaimer">
+          ⚠ 本报告由 AI 根据所填信息自动生成，仅供顾问参考，不构成任何投资或法律建议。
+          最终方案请结合客户实际情况及专业判断。
+        </div>
+        <div>Analytica 智析顾问 · ${dateStr}</div>
+      </div>
+    `;
+
+    document.getElementById('reportBody').innerHTML = html;
+    document.getElementById('reportBody').style.display = 'block';
+
+    // Fill metrics
+    const metricsGrid = document.getElementById('metricsGrid');
+    (report.keyMetrics || []).forEach(m => {
+      const div = document.createElement('div');
+      div.className = 'metric-item';
+      div.innerHTML = `
+        <div class="metric-label">${m.label}</div>
+        <div class="metric-value ${m.status}">${m.value}</div>
+        <div class="metric-bar">
+          <div class="metric-bar-fill ${m.status}" style="width:0" data-width="${m.status==='good'?80:m.status==='warning'?50:30}%"></div>
+        </div>
+      `;
+      metricsGrid.appendChild(div);
+    });
+
+    // Fill strengths
+    const strengthsBody = document.getElementById('strengthsBody');
+    (report.strengths || []).forEach(s => {
+      const div = document.createElement('div');
+      div.className = 'strength-item';
+      div.innerHTML = `<div class="strength-icon">✓</div><div class="strength-text">${s}</div>`;
+      strengthsBody.appendChild(div);
+    });
+
+    // Fill risks
+    const risksBody = document.getElementById('risksBody');
+    (report.risks || []).forEach(r => {
+      const div = document.createElement('div');
+      div.className = `risk-item ${r.level}`;
+      div.innerHTML = `
+        <div class="risk-badge ${r.level}">${r.level==='high'?'高':r.level==='medium'?'中':'低'}</div>
+        <div class="risk-content">
+          <div class="risk-title">${r.title}</div>
+          <div class="risk-desc">${r.desc}</div>
+        </div>
+      `;
+      risksBody.appendChild(div);
+    });
+
+    // Fill recommendations
+    const recsBody = document.getElementById('recsBody');
+    (report.recommendations || []).forEach(r => {
+      const div = document.createElement('div');
+      div.className = 'rec-item';
+      div.innerHTML = `
+        <div class="rec-num">${r.priority}</div>
+        <div class="rec-body">
+          <div class="rec-category">${r.category}</div>
+          <div class="rec-action">${r.action}</div>
+          <div class="rec-reason">${r.reason}</div>
+        </div>
+        <div class="rec-timeline">${r.timeline}</div>
+      `;
+      recsBody.appendChild(div);
+    });
+
+    // Fill asset allocation
+    const allocBody = document.getElementById('allocBody');
+    const colors = ['c0','c1','c2','c3','c4','c5'];
+    ['current','suggested'].forEach((type, ti) => {
+      const label = type === 'current' ? '当前配置' : '建议配置';
+      const items = (report.assetAllocation || {})[type] || [];
+      const side = document.createElement('div');
+      side.className = 'alloc-side';
+      side.innerHTML = `<h4>${label}</h4>`;
+      items.forEach((item, i) => {
+        const row = document.createElement('div');
+        row.className = 'alloc-bar-row';
+        row.innerHTML = `
+          <div class="alloc-bar-label">${item.name}</div>
+          <div class="alloc-bar-track">
+            <div class="alloc-bar-fill ${colors[i % colors.length]}" style="width:0" data-width="${item.pct}%"></div>
+          </div>
+          <div class="alloc-bar-pct">${item.pct}%</div>
+        `;
+        side.appendChild(row);
+      });
+      allocBody.appendChild(side);
+    });
+
+    // Fill next steps
+    const nextStepsBody = document.getElementById('nextStepsBody');
+    (report.nextSteps || []).forEach(s => {
+      const div = document.createElement('div');
+      div.className = 'next-step-item';
+      div.innerHTML = `<div class="next-step-arrow">→</div><div class="next-step-text">${s}</div>`;
+      nextStepsBody.appendChild(div);
+    });
+
+    // Animate score counter
+    let current = 0;
+    const target = score;
+    const duration = 1500;
+    const step = (target / duration) * 16;
+    const counter = setInterval(() => {
+      current = Math.min(current + step, target);
+      document.getElementById('scoreVal').textContent = Math.round(current);
+      if (current >= target) clearInterval(counter);
+    }, 16);
+
+    // Animate bars
+    setTimeout(() => {
+      document.querySelectorAll('[data-width]').forEach(el => {
+        el.style.width = el.dataset.width;
+      });
+    }, 300);
+  }
+
+  // Main logic
+  window.addEventListener('load', () => {
+    const stored = sessionStorage.getItem('reportData');
+    document.getElementById('loadingState').style.display = 'none';
+
+    if (stored) {
+      try {
+        const data = JSON.parse(stored);
+        renderReport(data);
+      } catch {
+        // Fall back to demo
+        renderReport(demoData);
+      }
+    } else {
+      // Show demo data with notice
+      renderReport(demoData);
+      // Optional: show a notice that this is demo data
+      const notice = document.createElement('div');
+      notice.style.cssText = 'background:#fff8e8;border:1px solid #f0d080;border-radius:4px;padding:12px 20px;margin-bottom:24px;font-size:13px;color:#7a6010;';
+      notice.textContent = '⚑ 当前显示的是演示数据。请前往客户信息录入页填写真实数据后提交，即可生成实际报告。';
+      document.getElementById('reportBody').insertAdjacentElement('afterbegin', notice);
+    }
+  });
+</script>
+</body>
+</html>
+`;
